@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: youji-management
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: youji-data
+      mountPath: /var/data
+      sizeGB: 1

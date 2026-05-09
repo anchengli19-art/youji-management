@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>简单邮寄服务系统 - 学生端</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --panel: #fffdf8;
+      --primary: #b85c38;
+      --primary-dark: #8f4120;
+      --accent: #264653;
+      --muted: #6b6b6b;
+      --border: #e5d7c7;
+      --danger: #c0392b;
+      --success: #2d8a56;
+      --pending: #d97706;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: #2f2a24;
+      background:
+        radial-gradient(circle at top left, rgba(184, 92, 56, 0.18), transparent 35%),
+        linear-gradient(135deg, #f8f3ea 0%, #efe2cf 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    .hero, .panel {
+      background: rgba(255, 253, 248, 0.92);
+      border: 1px solid rgba(229, 215, 199, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 18px 45px rgba(80, 52, 31, 0.10);
+      backdrop-filter: blur(6px);
+    }
+
+    .hero {
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      color: var(--accent);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .auth-grid, .main-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .auth-grid {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .main-grid {
+      grid-template-columns: 1.1fr 1fr;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 18px;
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    .sub-title {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    .field textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .secondary {
+      background: #eee2d3;
+      color: #50341f;
+    }
+
+    .danger {
+      background: #f7ddda;
+      color: var(--danger);
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .message {
+      min-height: 24px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: var(--danger);
+    }
+
+    .message.success {
+      color: var(--success);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar strong {
+      display: block;
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    .topbar span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .item-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .item-card p {
+      margin: 6px 0;
+      line-height: 1.6;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .status.pending {
+      background: var(--pending);
+    }
+
+    .status.shipped {
+      background: var(--success);
+    }
+
+    .empty {
+      padding: 18px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.6);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <h1>简单邮寄服务系统</h1>
+      <p>学生可以在这里注册账号、维护收件地址，并提交需要邮寄的资料申请。邮寄服务端处理后，学生可在记录中查看状态和快递单号。</p>
+    </section>
+
+    <section id="auth-section" class="auth-grid">
+      <div class="panel">
+        <h2>学生登录</h2>
+        <p class="sub-title">已有账号可直接登录进入邮寄申请中心。</p>
+        <div id="login-message" class="message"></div>
+        <div class="field">
+          <label for="login-username">用户名</label>
+          <input id="login-username" type="text" placeholder="请输入用户名">
+        </div>
+        <div class="field">
+          <label for="login-password">密码</label>
+          <input id="login-password" type="password" placeholder="请输入密码">
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="login()">登录</button>
+          <button class="ghost" onclick="fillStudentDemo()">填入示例</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>学生注册</h2>
+        <p class="sub-title">新用户可先注册，再登录使用地址管理和邮寄申请功能。</p>
+        <div id="register-message" class="message"></div>
+        <div class="field">
+          <label for="register-username">用户名</label>
+          <input id="register-username" type="text" placeholder="例如：zhangsan">
+        </div>
+        <div class="field">
+          <label for="register-email">邮箱</label>
+          <input id="register-email" type="email" placeholder="例如：zhangsan@example.com">
+        </div>
+        <div class="field">
+          <label for="register-password">密码</label>
+          <input id="register-password" type="password" placeholder="至少输入一个登录密码">
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="register()">注册</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="main-section" class="hidden">
+      <div class="panel">
+        <div class="topbar">
+          <div>
+            <strong id="welcome-text"></strong>
+            <span>可以先新增地址，再提交邮寄申请。</span>
+          </div>
+          <div class="actions">
+            <button class="secondary" onclick="refreshAll()">刷新数据</button>
+            <button class="danger" onclick="logout()">退出登录</button>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <div class="panel" style="padding: 20px;">
+            <h2>地址管理</h2>
+            <div id="address-message" class="message"></div>
+            <input id="address-id" type="hidden">
+            <div class="field">
+              <label for="address-name">收件人姓名</label>
+              <input id="address-name" type="text" placeholder="请输入收件人姓名">
+            </div>
+            <div class="field">
+              <label for="address-phone">联系电话</label>
+              <input id="address-phone" type="text" placeholder="请输入联系电话">
+            </div>
+            <div class="field">
+              <label for="address-province">省份</label>
+              <input id="address-province" type="text" placeholder="例如：江苏省">
+            </div>
+            <div class="field">
+              <label for="address-city">城市</label>
+              <input id="address-city" type="text" placeholder="例如：南京市">
+            </div>
+            <div class="field">
+              <label for="address-district">区县</label>
+              <input id="address-district" type="text" placeholder="例如：鼓楼区">
+            </div>
+            <div class="field">
+              <label for="address-detail">详细地址</label>
+              <textarea id="address-detail" placeholder="请填写街道、门牌号、宿舍或楼栋信息"></textarea>
+            </div>
+            <div class="actions">
+              <button class="primary" onclick="saveAddress()">保存地址</button>
+              <button class="secondary" onclick="resetAddressForm()">清空表单</button>
+            </div>
+
+            <h2 style="margin-top: 26px;">我的地址</h2>
+            <div id="address-list" class="card-list"></div>
+          </div>
+
+          <div class="panel" style="padding: 20px;">
+            <h2>提交邮寄申请</h2>
+            <div id="mailing-message" class="message"></div>
+            <div class="field">
+              <label for="mailing-address">选择邮寄地址</label>
+              <select id="mailing-address"></select>
+            </div>
+            <div class="field">
+              <label for="mailing-materials">邮寄资料说明</label>
+              <textarea id="mailing-materials" placeholder="例如：身份证复印件、成绩单原件、报名表各 1 份"></textarea>
+            </div>
+            <div class="actions">
+              <button class="primary" onclick="submitMailing()">提交申请</button>
+            </div>
+
+            <h2 style="margin-top: 26px;">邮寄记录</h2>
+            <div id="mailing-list" class="card-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_URL = `${window.location.origin}/api`;
+    let token = localStorage.getItem('student_token') || '';
+    let currentUser = JSON.parse(localStorage.getItem('student_user') || 'null');
+    let addresses = [];
+
+    function setMessage(id, text, type = 'error') {
+      const el = document.getElementById(id);
+      el.textContent = text || '';
+      el.className = `message${type === 'success' ? ' success' : ''}`;
+    }
+
+    function authHeaders(withJson = false) {
+      const headers = {};
+      if (withJson) {
+        headers['Content-Type'] = 'application/json';
+      }
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      return headers;
+    }
+
+    function showAuth() {
+      document.getElementById('auth-section').classList.remove('hidden');
+      document.getElementById('main-section').classList.add('hidden');
+    }
+
+    function showMain() {
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('main-section').classList.remove('hidden');
+      document.getElementById('welcome-text').textContent = `${currentUser.username}，欢迎使用学生端`;
+    }
+
+    function resetAddressForm() {
+      document.getElementById('address-id').value = '';
+      document.getElementById('address-name').value = '';
+      document.getElementById('address-phone').value = '';
+      document.getElementById('address-province').value = '';
+      document.getElementById('address-city').value = '';
+      document.getElementById('address-district').value = '';
+      document.getElementById('address-detail').value = '';
+      setMessage('address-message', '');
+    }
+
+    function fillStudentDemo() {
+      document.getElementById('login-username').value = 'student_demo';
+      document.getElementById('login-password').value = '123456';
+    }
+
+    async function request(path, options = {}) {
+      const response = await fetch(`${API_URL}${path}`, options);
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
+        logout();
+      }
+
+      return { response, data };
+    }
+
+    async function register() {
+      setMessage('register-message', '');
+      const payload = {
+        username: document.getElementById('register-username').value.trim(),
+        email: document.getElementById('register-email').value.trim(),
+        password: document.getElementById('register-password').value,
+        role: 'student'
+      };
+
+      if (!payload.username || !payload.email || !payload.password) {
+        setMessage('register-message', '请完整填写注册信息');
+        return;
+      }
+
+      const { response, data } = await request('/users/register', {
+        method: 'POST',
+        headers: authHeaders(true),
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        setMessage('register-message', data.message || '注册失败');
+        return;
+      }
+
+      setMessage('register-message', '注册成功，请使用新账号登录', 'success');
+      document.getElementById('register-password').value = '';
+    }
+
+    async function login() {
+      setMessage('login-message', '');
+      const payload = {
+        username: document.getElementById('login-username').value.trim(),
+        password: document.getElementById('login-password').value
+      };
+
+      if (!payload.username || !payload.password) {
+        setMessage('login-message', '请输入用户名和密码');
+        return;
+      }
+
+      const { response, data } = await request('/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        setMessage('login-message', data.message || '登录失败');
+        return;
+      }
+
+      if (data.user.role !== 'student') {
+        setMessage('login-message', '该账号不是学生端账号');
+        return;
+      }
+
+      token = data.token;
+      currentUser = data.user;
+      localStorage.setItem('student_token', token);
+      localStorage.setItem('student_user', JSON.stringify(currentUser));
+      showMain();
+      await refreshAll();
+    }
+
+    function logout() {
+      token = '';
+      currentUser = null;
+      localStorage.removeItem('student_token');
+      localStorage.removeItem('student_user');
+      showAuth();
+    }
+
+    async function loadAddresses() {
+      const { response, data } = await request('/addresses', {
+        headers: authHeaders()
+      });
+
+      if (!response.ok) {
+        setMessage('address-message', data.message || '地址加载失败');
+        return;
+      }
+
+      addresses = data;
+      renderAddresses();
+      renderAddressOptions();
+    }
+
+    function renderAddresses() {
+      const list = document.getElementById('address-list');
+
+      if (!addresses.length) {
+        list.innerHTML = '<div class="empty">暂无地址，请先添加一个常用收件地址。</div>';
+        return;
+      }
+
+      list.innerHTML = addresses.map((address) => `
+        <div class="item-card">
+          <h3>${address.name} <span style="font-size:14px;color:#6b6b6b;font-weight:400;">${address.phone}</span></h3>
+          <p>${address.province} ${address.city} ${address.district} ${address.detail}</p>
+          <div class="actions">
+            <button class="secondary" onclick="editAddress('${address.id}')">编辑</button>
+            <button class="danger" onclick="deleteAddress('${address.id}')">删除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAddressOptions() {
+      const select = document.getElementById('mailing-address');
+      const options = addresses.map((address) => (
+        `<option value="${address.id}">${address.name} - ${address.province}${address.city}${address.district}</option>`
+      )).join('');
+
+      select.innerHTML = `<option value="">请选择邮寄地址</option>${options}`;
+    }
+
+    async function saveAddress() {
+      setMessage('address-message', '');
+      const id = document.getElementById('address-id').value;
+      const payload = {
+        name: document.getElementById('address-name').value.trim(),
+        phone: document.getElementById('address-phone').value.trim(),
+        province: document.getElementById('address-province').value.trim(),
+        city: document.getElementById('address-city').value.trim(),
+        district: document.getElementById('address-district').value.trim(),
+        detail: document.getElementById('address-detail').value.trim()
+      };
+
+      if (Object.values(payload).some((value) => !value)) {
+        setMessage('address-message', '请完整填写地址信息');
+        return;
+      }
+
+      const { response, data } = await request(id ? `/addresses/${id}` : '/addresses', {
+        method: id ? 'PUT' : 'POST',
+        headers: authHeaders(true),
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        setMessage('address-message', data.message || '保存地址失败');
+        return;
+      }
+
+      setMessage('address-message', id ? '地址更新成功' : '地址添加成功', 'success');
+      resetAddressForm();
+      await loadAddresses();
+    }
+
+    async function editAddress(id) {
+      const address = addresses.find((item) => item.id === id);
+      if (!address) return;
+
+      document.getElementById('address-id').value = address.id;
+      document.getElementById('address-name').value = address.name;
+      document.getElementById('address-phone').value = address.phone;
+      document.getElementById('address-province').value = address.province;
+      document.getElementById('address-city').value = address.city;
+      document.getElementById('address-district').value = address.district;
+      document.getElementById('address-detail').value = address.detail;
+      setMessage('address-message', '已载入地址，可直接修改后保存', 'success');
+    }
+
+    async function deleteAddress(id) {
+      if (!confirm('确认删除这个地址吗？')) {
+        return;
+      }
+
+      const { response, data } = await request(`/addresses/${id}`, {
+        method: 'DELETE',
+        headers: authHeaders()
+      });
+
+      if (!response.ok) {
+        setMessage('address-message', data.message || '删除失败');
+        return;
+      }
+
+      setMessage('address-message', '地址删除成功', 'success');
+      await loadAddresses();
+      resetAddressForm();
+    }
+
+    async function submitMailing() {
+      setMessage('mailing-message', '');
+      const payload = {
+        addressId: document.getElementById('mailing-address').value,
+        materials: document.getElementById('mailing-materials').value.trim()
+      };
+
+      if (!payload.addressId || !payload.materials) {
+        setMessage('mailing-message', '请选择地址并填写邮寄资料说明');
+        return;
+      }
+
+      const { response, data } = await request('/mailings', {
+        method: 'POST',
+        headers: authHeaders(true),
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        setMessage('mailing-message', data.message || '提交失败');
+        return;
+      }
+
+      document.getElementById('mailing-materials').value = '';
+      setMessage('mailing-message', '邮寄申请提交成功', 'success');
+      await loadMailings();
+    }
+
+    async function loadMailings() {
+      const { response, data } = await request('/mailings/user', {
+        headers: authHeaders()
+      });
+
+      if (!response.ok) {
+        setMessage('mailing-message', data.message || '邮寄记录加载失败');
+        return;
+      }
+
+      renderMailings(data);
+    }
+
+    function renderMailings(mailings) {
+      const list = document.getElementById('mailing-list');
+
+      if (!mailings.length) {
+        list.innerHTML = '<div class="empty">暂无邮寄记录，提交申请后会显示在这里。</div>';
+        return;
+      }
+
+      list.innerHTML = mailings.map((mailing) => `
+        <div class="item-card">
+          <h3>申请单号 ${mailing.id.slice(-8)}</h3>
+          <p><span class="status ${mailing.status}">${mailing.status === 'pending' ? '待处理' : '已发货'}</span></p>
+          <p>资料内容：${mailing.materials}</p>
+          <p>收件地址：${mailing.address ? `${mailing.address.province}${mailing.address.city}${mailing.address.district}${mailing.address.detail}` : '地址已删除'}</p>
+          <p>提交时间：${new Date(mailing.createdAt).toLocaleString('zh-CN')}</p>
+          <p>快递单号：${mailing.trackingNumber || '暂未填写'}</p>
+        </div>
+      `).join('');
+    }
+
+    async function refreshAll() {
+      await loadAddresses();
+      await loadMailings();
+    }
+
+    async function bootstrap() {
+      if (token && currentUser) {
+        showMain();
+        await refreshAll();
+      } else {
+        showAuth();
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

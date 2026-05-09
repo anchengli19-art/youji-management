@@ -1,0 +1,18 @@
+[
+  {
+    "id": "54dd8578-7723-4fea-a74e-99b5e874fb76",
+    "username": "student_demo",
+    "email": "student_demo@example.com",
+    "password": "$2a$10$kqJ/cq21le5JV3hFxdCzie6nTcn7stEp1mfChdHEFsVPaausZE0C.",
+    "role": "student",
+    "createdAt": "2026-05-09T14:02:29.901Z"
+  },
+  {
+    "id": "47b037de-627e-4e6c-8731-ecbcfe1b52dc",
+    "username": "printshop_demo",
+    "email": "printshop_demo@example.com",
+    "password": "$2a$10$XxaHojnaUC/m4QobxGsGl.VqWcBVh0mD5LHg0rBWWA1aL3A9fASRy",
+    "role": "printshop",
+    "createdAt": "2026-05-09T14:05:13.579Z"
+  }
+]
